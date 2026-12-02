@@ -37,8 +37,8 @@
 # vmangos is offered too, its Progression.h stays modified (a pull that would
 # overwrite it fails and is reported). Not asked when stdin isn't a terminal.
 # Branches in BEHIND_IGNORED (gfx-dll-backend and trimmed-bevy in benilla,
-# benilla-gfx and benilla-trimmed) aren't reported as behind their remote unless
-# they are checked out.
+# benilla-gfx and benilla-trimmed, plus main in the latter two) aren't reported
+# as behind their remote unless they are checked out.
 # A fetch that takes longer than $GIT_CHECK_TIMEOUT seconds (default 60) is
 # stopped and warned about.
 # Exits with 1 if any repo has something to commit, push or pull, and with 2 on
@@ -128,10 +128,12 @@ VMANGOS_REPO="$code_root_dir/Code2/C++/core"
 VMANGOS_LOCAL_FILE=src/shared/Progression.h
 # Side branches that are left behind their remote on purpose: not reported as behind unless checked out
 BENILLA_SIDE_BRANCHES="gfx-dll-backend trimmed-bevy"
+# benilla-gfx and benilla-trimmed never check out main, it's followed in benilla
+BENILLA_COPY_SIDE_BRANCHES="$BENILLA_SIDE_BRANCHES main"
 declare -A BEHIND_IGNORED=(
     ["$code_root_dir/Code2/Wow/tools/benilla"]="$BENILLA_SIDE_BRANCHES"
-    ["$code_root_dir/Code2/Wow/tools/benilla-gfx"]="$BENILLA_SIDE_BRANCHES"
-    ["$code_root_dir/Code2/Wow/tools/benilla-trimmed"]="$BENILLA_SIDE_BRANCHES"
+    ["$code_root_dir/Code2/Wow/tools/benilla-gfx"]="$BENILLA_COPY_SIDE_BRANCHES"
+    ["$code_root_dir/Code2/Wow/tools/benilla-trimmed"]="$BENILLA_COPY_SIDE_BRANCHES"
 )
 # 'other' is these plus the repos in OTHER_DIRS that are in no other category
 OTHER_REPOS=(
