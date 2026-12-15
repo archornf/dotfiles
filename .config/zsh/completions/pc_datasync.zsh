@@ -310,7 +310,7 @@ _pc_datasync_first() {
         'diff:two copies of an item compared file by file'
         'sync:one item (or a file / dir of it) from one location to another'
         'trash:what the syncs moved to the trash (list, purge)'
-        'hdd:the HDDs mounted here; hdd name <mount> [<name>] names one'
+        'hdd:the HDDs mounted here; hdd name <mount> [<name>] names one (--pc: on another PC)'
         'config:this PC'\''s settings; config <item> <dir> sets an item'\''s dir'
         'items:where each item is on this PC and the mounted HDDs'
         'log:an item'\''s history in the tracking repo'
@@ -334,7 +334,8 @@ _pc_datasync() {
         '(-q --quiet)'{-q,--quiet}'[no progress line while scanning]'
     )
     local item_opt='*--item=[an item (as the positional)]:item:_pc_datasync_items'
-    _arguments -C $common $item_opt '1: :_pc_datasync_first' '*:: :->args' && ret=0
+    _arguments -C $common $item_opt '(- *)--version[print the version]' \
+        '1: :_pc_datasync_first' '*:: :->args' && ret=0
     [[ $state == args ]] || return ret
     curcontext=${curcontext%:*:*}:pc_datasync-$words[1]:
     case $words[1] in
@@ -391,6 +392,9 @@ _pc_datasync() {
             ;;
         hdd)
             _arguments $common \
+                '--pc=[another PC: its mounted HDDs, or name one there (a job there)]:pc:_pc_datasync_pcs' \
+                '--mount=[name: the drive or mount (as the positional)]:mount point:_pc_datasync_mounts' \
+                '--name=[name: the HDD name (as the positional)]:name:' \
                 '1:action:((name\:"name an HDD (writes <mount>/.pc_datasync/hdd.json)"))' \
                 '2:mount point:_pc_datasync_mounts' \
                 '3:name:_pc_datasync_proposed_name' && ret=0
