@@ -12,8 +12,10 @@
 #   node server/cli.ts tags <Tab>                  list, find, set, merge
 #   node server/cli.ts stats --category <Tab>      the groups of the same tags.json; --period
 #   node server/cli.ts related <Tab>               the notes; without one, how all are connected
+#   node server/cli.ts read-version <Tab>          the notes; export has only options
 #   ./run.sh --<Tab>
 #   python scripts/playtest.py --only <Tab>        the groups of checks; bench.py --only its parts, --note the notes
+#   python scripts/test_pc_routes.py --<Tab>       --real, --bg, --port, ...
 #
 # The PowerShell twin has run.ps1, whose options can be written -NoOpen too.
 
@@ -145,6 +147,7 @@ _md_reader_commands() {
         'stats:the numbers of the statistics page' 'related:the notes next to one, or how all are connected'
         'state:the state files, counts and problems' "tags:the vocabulary, and a note's tags"
         'preview:what waits on this PC and would be saved' 'save:commits what waits on top of upstream and pushes it'
+        'export:the notes as a phone takes them along, their number, size and hash' 'read-version:what changed in a note since a version of it'
     )
     _describe -V -t commands 'command' commands
 }
@@ -158,6 +161,7 @@ _md_reader_cli() {
         '(- *)'{-h,--help}'[the help]'
         '--notes=[the notes repo (else $my_notes_path)]:dir:_files -/'
         '--cache=[where md-reader keeps its cache]:dir:_files -/'
+        '--phone[only what a phone shows (its own ignore rules count too)]'
         '--json[the result as json]'
     )
     _arguments -C $common '1:command:_md_reader_commands' '*:: :->args' && ret=0
@@ -216,6 +220,18 @@ _md_reader_cli() {
         related)
             _arguments $common \
                 '(-n --limit)'{-n+,--limit=}'[how many at most]:count:(5 10 20 50)' \
+                '1:note:_md_reader_notes' && ret=0
+            ;;
+        export)
+            _arguments $common \
+                '(-o --out)'{-o+,--out=}'[writes them there, a new or empty dir]:dir:_files -/' \
+                '--have=[not when it is this one]:hash:' \
+                '--pull[git pull first, only forward]' && ret=0
+            ;;
+        read-version)
+            _arguments $common \
+                '--from=[that version, a blob id]:blob id:' \
+                '--lang=[the language it was read in]:language:((en\:"read in English" sv\:"read in Swedish"))' \
                 '1:note:_md_reader_notes' && ret=0
             ;;
         state|preview)
@@ -286,9 +302,14 @@ _md_reader_bench() {
     _py_argparse --only=_md_reader_bench_parts --note=_md_reader_notes '--rounds=(3 7 15)' '--notes=_files -/' 'dir=_files -/'
 }
 
+_md_reader_test_pc_routes() {
+    _py_argparse '--port=(8814 8815)' '--bg=_files -/' 'dir=_files -/'
+}
+
 custom_completion_script _md_reader_cli md-reader/server/cli.ts
 custom_completion_script _md_reader_server md-reader/server/main.ts
 custom_completion_script _md_reader_run md-reader/run.sh
 custom_completion_script _md_reader_make_test_notes md-reader/scripts/make_test_notes.ts
 custom_completion_script _md_reader_playtest md-reader/scripts/playtest.py
 custom_completion_script _md_reader_bench md-reader/scripts/bench.py
+custom_completion_script _md_reader_test_pc_routes md-reader/scripts/test_pc_routes.py

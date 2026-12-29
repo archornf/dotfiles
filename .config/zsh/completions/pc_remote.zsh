@@ -2,6 +2,7 @@
 # the phone or another PC), pc_remote_lan.py (the listener for a PC with neither tailscale nor ntfy,
 # reached through a bridge), pc_remote_versions.py (does every PC's listener run the latest code),
 # geoquiz_remote.py (the /geoquiz routes' module, run alone it shows what they answer),
+# mdreader_remote.py (the same for /mdreader, the Md Reader app's routes),
 # apps_remote.py (the phone apps' build stamps against my_java; run alone, over adb),
 # test_apps_remote.py (its message on a harness listener) and
 # wezterm's background worker; pc_datasync.py has its own file. The
@@ -15,6 +16,7 @@
 #   pc_remote_lan.py --bind <Tab>           this PC's LAN addresses
 #   pc_remote_versions.py <Tab>             the PCs of pc_labels.txt
 #   geoquiz_remote.py <Tab>                 info / stats (what the /geoquiz routes answer), a dir
+#   mdreader_remote.py <Tab>                info / diff (what the /mdreader routes answer), a dir
 #   apps_remote.py --package <Tab>          the applicationIds of the apps in my_java/2026 (android_tools.zsh)
 #   apps_remote.py --serial <Tab>           the devices of a running adb (android_tools.zsh's helper)
 #   pc_tasks.py claim <Tab>                 the forks and ports, as task keys
@@ -244,6 +246,30 @@ _geoquiz_remote() {
         '*:route or geo-quiz dir:_geoquiz_remote_words'
 }
 
+_mdreader_remote_words() {
+    local -a routes=('info:what /mdreader/info answers (the default)' 'diff:what /mdreader/diff answers')
+    (( ${words[(Ie)info]} || ${words[(Ie)diff]} )) || _describe -V -t routes 'route' routes
+    _files -/
+}
+
+_mdreader_remote_notes() {
+    [[ -n $my_notes_path ]] || return 1
+    _files -W $my_notes_path -g '*.md(-.)'
+}
+
+_mdreader_remote() {
+    _arguments \
+        '(-n --notes)'{-n+,--notes=}'[the notes repo (default\: {my_notes_path})]:dir:_files -/' \
+        '(-c --checkout)'{-c+,--checkout=}'[the md-reader dir (default\: {code_root_dir}/dev/x/utils/md/md-reader)]:dir:_files -/' \
+        '--note=[diff\: the note]:note:_mdreader_remote_notes' \
+        '--from=[diff\: the blob id of the version that was read]:blob id:' \
+        '--lang=[diff\: its language]:language:((en\:"in English" sv\:"in Swedish"))' \
+        '--json[print the answer as json]' \
+        '(-d --debug --show-cmd)'{-d,--debug,--show-cmd}'[print the equivalent shell command, run nothing]' \
+        $_py_help_spec \
+        '*:route or notes dir:_mdreader_remote_words'
+}
+
 _apps_remote() {
     _arguments \
         '(-r --repo)'{-r+,--repo=}'[the checkout (as the positional)]:dir:_files -/' \
@@ -405,6 +431,7 @@ custom_completion_script _pc_remote_lan scripts/bg/pc_remote_lan.py
 custom_completion_script _pc_remote_versions scripts/bg/pc_remote_versions.py
 custom_completion_script _restart_pc_remote scripts/bg/restart_pc_remote.py
 custom_completion_script _geoquiz_remote scripts/bg/geoquiz_remote.py
+custom_completion_script _mdreader_remote scripts/bg/mdreader_remote.py
 custom_completion_script _apps_remote scripts/bg/apps_remote.py
 custom_completion_script _test_apps_remote scripts/bg/test_apps_remote.py
 custom_completion_script _rotate_pc_remote_secrets scripts/bg/rotate_pc_remote_secrets.py
