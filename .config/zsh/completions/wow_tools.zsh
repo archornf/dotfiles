@@ -1,5 +1,6 @@
 # Tools of {my_notes_path}/scripts/wow: cleanup_addons.py, cleanup_blizzard_addons.py,
-# file_server/mpq_server.py and clean_non_pngs.sh, handy_notes_coords/handy_notes_coords_v2.py,
+# file_server/mpq_server.py and clean_non_pngs.sh, handy_notes_coords/handy_notes_coords_v2.py and
+# generate_new_handynotes_coords.py and check_handynotes_in_game.py (their options are read from their argparse),
 # mpq/compare_mpq_exports.py and link_mpq_export.py, scrape_sets.py, web_wow/add_web_wow_entries.py, wowbot.sh.
 #
 #   cleanup_addons.py <Tab>                the installed addons
@@ -70,6 +71,19 @@ _handy_notes_coords() {
         $_py_help_spec
 }
 
+_handy_notes_generate() {
+    _py_argparse \
+        'file_positional=_handy_notes_lua' \
+        '--file=_handy_notes_lua' \
+        '--wow-dir=_wow_data_client_dirs' \
+        '--dump=_files -g "*.sql(-.)"' \
+        '--cmd-shell=(powershell bash)'
+}
+
+_handy_notes_in_game() {
+    _py_argparse '--wow-dir=_wow_data_client_dirs'
+}
+
 _compare_mpq_exports() {
     _arguments \
         '--left=[the first dir, as the positional]:export dir:_files -/' \
@@ -122,6 +136,8 @@ custom_completion_script _cleanup_addons wow/cleanup_addons.py wow/cleanup_blizz
 custom_completion_script _notes_mpq_server file_server/mpq_server.py
 custom_completion_script _clean_non_pngs file_server/clean_non_pngs.sh
 custom_completion_script _handy_notes_coords handy_notes_coords/handy_notes_coords_v2.py
+custom_completion_script _handy_notes_generate handy_notes_coords/generate_new_handynotes_coords.py
+custom_completion_script _handy_notes_in_game handy_notes_coords/check_handynotes_in_game.py
 custom_completion_script _compare_mpq_exports mpq/compare_mpq_exports.py
 custom_completion_script _link_mpq_export mpq/link_mpq_export.py
 custom_completion_script _scrape_sets wow/scrape_sets.py
