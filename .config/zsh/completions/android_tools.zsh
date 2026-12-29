@@ -5,6 +5,7 @@
 #   ClaudeHooks                           push_config.py
 #   PcRemote                              push_config.py, pull_config.py
 #   geo-quiz-android                      scripts/build_install.sh, sync_data.py, push_config.py
+#   md-reader-android                     scripts/build_install.sh, sync_data.py, scripts/playtest.py
 #   skyalign-android                      desktop/build.sh, bake_assets.py, compile_shaders.py,
 #                                         fetch_object_info.py, sync_sources.py, tools/fetch_*_golden.py
 #   blackhole, collision, gfx, m2-obj, solar-system, wc, wmo-obj (-android)
@@ -50,7 +51,7 @@ _android_build_install() {
             '--no-replies[build without the reply listener]'
         ) ;;
         */DeviceInfo/*) specs=('--no-vulkan-native[build without the native Vulkan part]') ;;
-        */geo-quiz-android/*) specs=(
+        */(geo-quiz|md-reader)-android/*) specs=(
             '(-g --gradle)'{-g,--gradle}'[the gradle to run (default\: gradlew, PATH, the wrapper'\''s download)]:gradle:_files'
             '--no-pc-sync[build without the sync screens and their network code]'
         ) ;;
@@ -65,7 +66,7 @@ _android_build_install() {
         '(-p --project)1:project dir:_files -/'
 }
 custom_completion_script _android_build_install \
-    {ClaudeHooks,DeviceInfo,PcRemote,geo-quiz-android}/scripts/build_install.sh
+    {ClaudeHooks,DeviceInfo,PcRemote,geo-quiz-android,md-reader-android}/scripts/build_install.sh
 
 # --- the python scripts --------------------------------------------------------------------------
 
@@ -92,6 +93,18 @@ _android_geo_quiz() {
         --serial=_android_serials '--port=(8799)' --host=
 }
 
+# md-reader-android: the site's checkout, the notes, the phone; playtest.py --only: its CHECKS
+_android_md_reader() {
+    _android_py site_dir='_files -/' --site='_files -/' emulator=_android_serials --serial=_android_serials \
+        --only=_android_md_reader_checks --shots='_files -/'
+}
+
+_android_md_reader_checks() {
+    local -a reply
+    _py_table CHECKS $words[1]
+    _runner_comma_list checks 'checks' $reply
+}
+
 # ClaudeHooks: the phone; no helper offers the token or the topic (--token= / --topic= drop them)
 _android_claude_hooks() {
     _android_py --serial=_android_serials --token= --topic=
@@ -113,6 +126,7 @@ custom_completion_script _android_py \
     wc-android/{host_wow,push_wow}.py PcRemote/{push,pull}_config.py
 custom_completion_script _android_host_gameplay wc-android/host_gameplay.py
 custom_completion_script _android_geo_quiz geo-quiz-android/{sync_data,push_config}.py
+custom_completion_script _android_md_reader md-reader-android/{sync_data,scripts/playtest}.py
 custom_completion_script _android_claude_hooks ClaudeHooks/push_config.py
 custom_completion_script _android_verify_shaders wc-android/verify_shaders.py
 

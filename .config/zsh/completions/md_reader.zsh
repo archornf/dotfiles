@@ -306,10 +306,21 @@ _md_reader_test_pc_routes() {
     _py_argparse '--port=(8814 8815)' '--bg=_files -/' 'dir=_files -/'
 }
 
+# What the phone app is made with (its sync_data.py runs them): the icons as drawables, the test fixtures
+_md_reader_phone_script() {
+    local -a list=()
+    [[ $words[1] == */phone_icons.ts ]] && list=('--list[the names of the icons, nothing written]')
+    _arguments $list \
+        '(- *)'{-h,--help}'[the help]' \
+        '(1)--out=[the dir to write to, as the positional]:dir:_files -/' \
+        '(--out)1:dir:_files -/'
+}
+
 custom_completion_script _md_reader_cli md-reader/server/cli.ts
 custom_completion_script _md_reader_server md-reader/server/main.ts
 custom_completion_script _md_reader_run md-reader/run.sh
 custom_completion_script _md_reader_make_test_notes md-reader/scripts/make_test_notes.ts
+custom_completion_script _md_reader_phone_script md-reader/scripts/{phone_icons,phone_fixtures}.ts
 custom_completion_script _md_reader_playtest md-reader/scripts/playtest.py
 custom_completion_script _md_reader_bench md-reader/scripts/bench.py
 custom_completion_script _md_reader_test_pc_routes md-reader/scripts/test_pc_routes.py
