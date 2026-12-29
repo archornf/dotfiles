@@ -81,7 +81,7 @@ _handy_notes_generate() {
 }
 
 _handy_notes_in_game() {
-    _py_argparse '--wow-dir=_wow_data_client_dirs'
+    _py_argparse '--server=(trinitycore azerothcore)' '--wow-dir=_wow_data_client_dirs'
 }
 
 _compare_mpq_exports() {

@@ -1,7 +1,8 @@
 # The database scripts of {my_notes_path}/sql/wow besides acore_db_setup.py (acore_db_setup.zsh) and
 # wow_db_bkp.py (wow_db_bkp.zsh): mangos_classic_db_setup.py, mangos_tbc_db_setup.py,
 # mangoszero_db_setup.py, vmangos_db_setup.py, tcore_db_setup.py, acore_db_detect.py, throwaway_mysql.py and
-# export_wander_nodes.py in auto_create/, and ip_fix/fix_realmlist_ip.py. Their options are read from their own argparse (_py_argparse, never
+# export_wander_nodes.py in auto_create/, visual_map.py and check_visual_map_in_game.py in visual_map/, and
+# ip_fix/fix_realmlist_ip.py. Their options are read from their own argparse (_py_argparse, never
 # run); the checkouts they take are the dirs of $code_root_dir/dev/cpp with the script's marker, the
 # script's default (its *_REL constant) first:
 #
@@ -106,6 +107,15 @@ _wow_db_setup_export_nodes() {
     _py_argparse 'out_positional=_files' '--out=_files' '--flavor=(acore tcore)' '--cmd-shell=(powershell bash)'
 }
 
+_wow_db_setup_visual_map() {
+    _py_argparse 'action=(status up down test)' '--out=_files' '--data-dir=_files -/' \
+        '--wow-dir=_wow_data_client_dirs' '--config=_files' '--cmd-shell=(powershell bash)'
+}
+
+_wow_db_setup_visual_map_in_game() {
+    _py_argparse '--server=(trinitycore azerothcore)' '--wow-dir=_wow_data_client_dirs' '--config=_files'
+}
+
 _wow_db_setup_realmlist_db() {
     _py_words 'realm DB' DATABASES $words[1]
 }
@@ -124,4 +134,6 @@ custom_completion_script _wow_db_setup_tcore auto_create/tcore_db_setup.py
 custom_completion_script _wow_db_setup_acore_detect auto_create/acore_db_detect.py
 custom_completion_script _wow_db_setup_throwaway auto_create/throwaway_mysql.py
 custom_completion_script _wow_db_setup_export_nodes auto_create/export_wander_nodes.py
+custom_completion_script _wow_db_setup_visual_map visual_map/visual_map.py
+custom_completion_script _wow_db_setup_visual_map_in_game visual_map/check_visual_map_in_game.py
 custom_completion_script _wow_db_setup_realmlist ip_fix/fix_realmlist_ip.py
