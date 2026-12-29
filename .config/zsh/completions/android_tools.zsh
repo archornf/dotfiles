@@ -13,7 +13,9 @@
 #   the 2026 dir itself                   build_android_apps.py (builds, installs and briefly tests
 #                                         the gfx apps; --apps: all or its APPS table's app dirs),
 #                                         build_install_apps.py (builds every app and installs it;
-#                                         --apps: the app dirs), phone_ui.py (reads and taps the
+#                                         --apps: the app dirs), setup_android_build.py (the
+#                                         Gradle and SDK packages those builds need and this PC
+#                                         lacks; --install gets them), phone_ui.py (reads and taps the
 #                                         app in front on the phone; start: the app packages)
 
 # --- build_install.sh ----------------------------------------------------------------------------
@@ -215,6 +217,14 @@ _android_phone_ui() {
 custom_completion_script _android_phone_ui 2026/phone_ui.py
 
 custom_completion_script _android_build_install_apps 2026/build_install_apps.py
+
+# --- setup_android_build.py ----------------------------------------------------------------------
+
+_android_setup_build() {
+    _py_argparse '--apps=_android_all_apps' --sdk='_files -/' --java-home='_files -/' --dir='_files -/'
+}
+
+custom_completion_script _android_setup_build 2026/setup_android_build.py
 
 # --- skyalign-android ----------------------------------------------------------------------------
 
