@@ -96,8 +96,10 @@ _android_geo_quiz() {
 # md-reader-android: the site's checkout, the notes, the phone; playtest.py --only: its CHECKS
 _android_md_reader() {
     _android_py site_dir='_files -/' --site='_files -/' emulator=_android_serials --serial=_android_serials \
-        --only=_android_md_reader_checks --shots='_files -/'
+        --only=_android_md_reader_checks --shots='_files -/' --themes=_android_md_reader_themes
 }
+
+_android_md_reader_themes() { _runner_comma_list themes 'themes' dark light }
 
 _android_md_reader_checks() {
     local -a reply
