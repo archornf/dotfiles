@@ -3,11 +3,16 @@
 # mpq/compare_mpq_exports.py and link_mpq_export.py, scrape_sets.py, web_wow/add_web_wow_entries.py, wowbot.sh.
 #
 #   cleanup_addons.py <Tab>                the installed addons
+#   cleanup_addons.py -x tbc --keep <Tab>  the ones of the tbc client
 #   mpq_server.py --expansion <Tab>
 
-# The addons in --wow-dir's client, else in $wow_dir's. Blizzard's own are protected by the script
+# The addons in --wow-dir's client, else in the --expansion's one. Blizzard's own are protected by the script
 _cleanup_addons_names() {
-    local dir=${${(Q)opt_args[--wow-dir]}/#\~/$HOME}
+    local dir=${${(Q)opt_args[--wow-dir]}/#\~/$HOME} expansion=${opt_args[-x]:-$opt_args[--expansion]}
+    case ${(L)expansion} in
+        tbc) dir=${dir:-$wow_tbc_dir} ;;
+        classic) dir=${dir:-$wow_classic_dir} ;;
+    esac
     local -a addons=(${dir:-$wow_dir}/Interface/AddOns/*(N-/:t))
     addons=(${addons:#(#i)blizzard_*})
     _wanted addons expl 'addon (or a wildcard)' compadd -- $addons
@@ -23,7 +28,12 @@ _cleanup_addons() {
         $_py_help_spec
     )
     if [[ ${words[1]:t} == cleanup_addons.py ]]; then
-        specs+=('(-l --list)'{-l,--list}'[list the installed addons]' '*:addon:_cleanup_addons_names')
+        specs+=('(-l --list)'{-l,--list}'[list the installed addons]'
+            '(-x --expansion)'{-x+,--expansion=}'[which client and folder of wow_addons (default wotlk)]:expansion:_wow_expansions'
+            '(*)*--keep=[remove every addon except this one]:addon:_cleanup_addons_names'
+            '(--no-repo-check)--repo-addons=[the addons of the wow_addons repo]:dir:_files -/'
+            '(--repo-addons)--no-repo-check[also remove addons that the repo does not hold]'
+            '*:addon:_cleanup_addons_names')
     else
         specs+=('--no-mpq[do not look in the MPQs]')
     fi
