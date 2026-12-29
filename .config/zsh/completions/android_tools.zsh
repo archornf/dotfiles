@@ -5,7 +5,8 @@
 #   ClaudeHooks                           push_config.py
 #   PcRemote                              push_config.py, pull_config.py
 #   geo-quiz-android                      scripts/build_install.sh, sync_data.py, push_config.py
-#   md-reader-android                     scripts/build_install.sh, sync_data.py, scripts/playtest.py
+#   md-reader-android                     scripts/build_install.sh, sync_data.py, push_config.py,
+#                                         scripts/playtest.py, scripts/sync_playtest.py
 #   skyalign-android                      desktop/build.sh, bake_assets.py, compile_shaders.py,
 #                                         fetch_object_info.py, sync_sources.py, tools/fetch_*_golden.py
 #   blackhole, collision, gfx, m2-obj, solar-system, wc, wmo-obj (-android)
@@ -93,10 +94,11 @@ _android_geo_quiz() {
         --serial=_android_serials '--port=(8799)' --host=
 }
 
-# md-reader-android: the site's checkout, the notes, the phone; playtest.py --only: its CHECKS
+# md-reader-android: the site's checkout, the notes, the phone; the playtests' --only: their CHECKS
 _android_md_reader() {
     _android_py site_dir='_files -/' --site='_files -/' emulator=_android_serials --serial=_android_serials \
-        --only=_android_md_reader_checks --shots='_files -/' --themes=_android_md_reader_themes
+        --only=_android_md_reader_checks --shots='_files -/' --themes=_android_md_reader_themes \
+        '--theme=(dark light)'
 }
 
 _android_md_reader_themes() { _runner_comma_list themes 'themes' dark light }
@@ -127,8 +129,8 @@ custom_completion_script _android_py \
     collision-android/host_wctris.py m2-obj-android/host_obj.py wmo-obj-android/host_wmo.py \
     wc-android/{host_wow,push_wow}.py PcRemote/{push,pull}_config.py
 custom_completion_script _android_host_gameplay wc-android/host_gameplay.py
-custom_completion_script _android_geo_quiz geo-quiz-android/{sync_data,push_config}.py
-custom_completion_script _android_md_reader md-reader-android/{sync_data,scripts/playtest}.py
+custom_completion_script _android_geo_quiz geo-quiz-android/{sync_data,push_config}.py md-reader-android/push_config.py
+custom_completion_script _android_md_reader md-reader-android/{sync_data,scripts/playtest,scripts/sync_playtest}.py
 custom_completion_script _android_claude_hooks ClaudeHooks/push_config.py
 custom_completion_script _android_verify_shaders wc-android/verify_shaders.py
 
