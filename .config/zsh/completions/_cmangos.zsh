@@ -35,6 +35,7 @@ _cmangos_mangosd() {
 _cmangos_realmd() {
     _arguments \
         '(-c --config)'{-c+,--config=}'[the configuration file (default realmd.conf)]:conf:_files -g "*.conf*"' \
+        '(- *)'{-h,--help}'[print the usage]' \
         '(- *)'{-v,--version}'[print the version and exit]' \
         '--s=[the daemon command]:command:((run\:"run as a daemon" stop\:"stop the daemon"))'
 }
