@@ -1,7 +1,7 @@
 # The database scripts of {my_notes_path}/sql/wow besides acore_db_setup.py (acore_db_setup.zsh) and
 # wow_db_bkp.py (wow_db_bkp.zsh): mangos_classic_db_setup.py, mangos_tbc_db_setup.py,
-# mangoszero_db_setup.py, vmangos_db_setup.py, tcore_db_setup.py and acore_db_detect.py in auto_create/, and
-# ip_fix/fix_realmlist_ip.py. Their options are read from their own argparse (_py_argparse, never
+# mangoszero_db_setup.py, vmangos_db_setup.py, tcore_db_setup.py, acore_db_detect.py and throwaway_mysql.py in
+# auto_create/, and ip_fix/fix_realmlist_ip.py. Their options are read from their own argparse (_py_argparse, never
 # run); the checkouts they take are the dirs of $code_root_dir/dev/cpp with the script's marker, the
 # script's default (its *_REL constant) first:
 #
@@ -94,6 +94,14 @@ _wow_db_setup_acore_detect() {
         '--port=(3306)'
 }
 
+_wow_db_setup_throwaway() {
+    _py_argparse \
+        'action=(start stop status env)' \
+        'dir_positional=_files -/' \
+        '--dir=_files -/' \
+        '--port=(3399)'
+}
+
 _wow_db_setup_realmlist_db() {
     _py_words 'realm DB' DATABASES $words[1]
 }
@@ -110,4 +118,5 @@ custom_completion_script _wow_db_setup_mangoszero auto_create/mangoszero_db_setu
 custom_completion_script _wow_db_setup_vmangos auto_create/vmangos_db_setup.py
 custom_completion_script _wow_db_setup_tcore auto_create/tcore_db_setup.py
 custom_completion_script _wow_db_setup_acore_detect auto_create/acore_db_detect.py
+custom_completion_script _wow_db_setup_throwaway auto_create/throwaway_mysql.py
 custom_completion_script _wow_db_setup_realmlist ip_fix/fix_realmlist_ip.py

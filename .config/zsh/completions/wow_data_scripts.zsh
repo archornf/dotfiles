@@ -22,7 +22,9 @@ _wow_data_dirs() {
 }
 
 _wow_prepare_extraction() {
-    _arguments \
+    local -a tcore_specs
+    [[ ${words[1]:t} == *tcore* ]] && tcore_specs=('--with-custom-patches[the custom patches (Data/patch-a.mpq, ...) too]')
+    _arguments $tcore_specs \
         '(1)--wow-dir=[the client dir, as the positional]:client:_wow_data_client_dirs' \
         '--repo-dir=[the source tree with the builds]:repo:_wow_data_repos' \
         '--source-dir=[copy the extractors from this dir]:dir:_files -/' \
