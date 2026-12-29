@@ -11,6 +11,7 @@
 #   node server/cli.ts info <Tab>                  the notes, dir by dir
 #   node server/cli.ts tags <Tab>                  list, find, set, merge
 #   node server/cli.ts stats --category <Tab>      the groups of the same tags.json; --period
+#   node server/cli.ts related <Tab>               the notes; without one, how all are connected
 #   ./run.sh --<Tab>
 #   python scripts/playtest.py --only <Tab>        the groups of checks; bench.py --only its parts, --note the notes
 #
@@ -141,7 +142,8 @@ _md_reader_commands() {
     local -a commands=(
         'list:the shown notes' 'info:everything about one note' 'search:titles, paths, tags and full text'
         'verify:markdown that renders wrong or badly' 'pair:how the two versions of a note differ'
-        'stats:the numbers of the statistics page' 'state:the state files, counts and problems' "tags:the vocabulary, and a note's tags"
+        'stats:the numbers of the statistics page' 'related:the notes next to one, or how all are connected'
+        'state:the state files, counts and problems' "tags:the vocabulary, and a note's tags"
         'preview:what waits on this PC and would be saved' 'save:commits what waits on top of upstream and pushes it'
     )
     _describe -V -t commands 'command' commands
@@ -211,6 +213,11 @@ _md_reader_cli() {
                 '--without-pass[without what the content pass changed]' \
                 '1:folder:_files -W "$my_notes_path" -/' && ret=0
             ;;
+        related)
+            _arguments $common \
+                '(-n --limit)'{-n+,--limit=}'[how many at most]:count:(5 10 20 50)' \
+                '1:note:_md_reader_notes' && ret=0
+            ;;
         state|preview)
             _arguments $common && ret=0
             ;;
@@ -272,7 +279,7 @@ _md_reader_playtest() {
 }
 
 _md_reader_bench_parts() {
-    _runner_comma_list parts 'part' 'notes:opening and scrolling a note' 'list:filters and the search' 'statistics:the charts'
+    _runner_comma_list parts 'part' 'notes:opening and scrolling a note' 'list:filters and the search' 'statistics:the charts' 'graph:opening the graph and dragging in it'
 }
 
 _md_reader_bench() {
