@@ -10,8 +10,9 @@
 #   node server/cli.ts verify --rule <Tab>         the rules of src/lint/rules.ts, a,b too
 #   node server/cli.ts info <Tab>                  the notes, dir by dir
 #   node server/cli.ts tags <Tab>                  list, find, set, merge
+#   node server/cli.ts stats --category <Tab>      the groups of the same tags.json; --period
 #   ./run.sh --<Tab>
-#   python scripts/playtest.py --only <Tab>        the groups of checks; bench.py --note the notes
+#   python scripts/playtest.py --only <Tab>        the groups of checks; bench.py --only its parts, --note the notes
 #
 # The PowerShell twin has run.ps1, whose options can be written -NoOpen too.
 
@@ -36,13 +37,13 @@ _md_reader_rules_read() {
     done
 }
 
-# reply = the vocabulary of the notes: one record per line, "id": {... "label": "..." ...}
+# reply = one part of the notes' tags.json, vocabulary or groups: one record per line, "id": {... "label": "..." ...}
 _md_reader_tags_read() {
     local line match mbegin mend
     local -i inside=0
     reply=()
     for line in "${(@f)$(<$1)}"; do
-        if [[ $line == *'"vocabulary": {'* ]]; then
+        if [[ $line == *"\"$2\": {"* ]]; then
             inside=1
         elif (( inside )) && [[ $line =~ '^ *"([^"]+)": \{.*"label": "([^"]+)"' ]]; then
             reply+=("$match[1]:$match[2]")
@@ -89,13 +90,21 @@ _md_reader_tags() {
     local -a reply
     local file=$my_notes_path/md_reader/tags.json
     [[ -n $my_notes_path && -r $file ]] || return 1
-    custom_completion_cached "md-reader tags $file" $file -- _md_reader_tags_read $file
+    custom_completion_cached "md-reader tags $file" $file -- _md_reader_tags_read $file vocabulary
     [[ $2 == untagged ]] && reply+=('untagged:the notes without tags')
     if [[ $1 == list ]]; then
         _runner_comma_list tags 'tag' $reply
     else
         _describe -t tags 'tag' reply
     fi
+}
+
+_md_reader_groups() {
+    local -a reply
+    local file=$my_notes_path/md_reader/tags.json
+    [[ -n $my_notes_path && -r $file ]] || return 1
+    custom_completion_cached "md-reader groups $file" $file -- _md_reader_tags_read $file groups
+    _describe -t groups 'group' reply
 }
 
 _md_reader_langs() {
@@ -132,7 +141,7 @@ _md_reader_commands() {
     local -a commands=(
         'list:the shown notes' 'info:everything about one note' 'search:titles, paths, tags and full text'
         'verify:markdown that renders wrong or badly' 'pair:how the two versions of a note differ'
-        'state:the state files, counts and problems' "tags:the vocabulary, and a note's tags"
+        'stats:the numbers of the statistics page' 'state:the state files, counts and problems' "tags:the vocabulary, and a note's tags"
         'preview:what waits on this PC and would be saved' 'save:commits what waits on top of upstream and pushes it'
     )
     _describe -V -t commands 'command' commands
@@ -159,7 +168,7 @@ _md_reader_cli() {
                 '(--asc)--desc[the last or newest on top]' \
                 '(-g --group)'{-g+,--group=}'[in groups]:key: _md_reader_words GROUP_KEYS key' \
                 '(-t --tag)'{-t+,--tag=}'[with these tags (a,b)]:tags: _md_reader_tags list untagged' \
-                '--tag-mode=[any or all of the tags]:mode:((any\:"one of them is enough" all\:"every one of them"))' \
+                '--tag-mode=[any or all of the tags, or as the main one]:mode:((any\:"one of them is enough" all\:"every one of them" main\:"as the main category"))' \
                 '--state=[the reading state (a,b)]:states: _md_reader_words READ_STATES state list' \
                 '--lang=[the language of the text (a,b)]:languages:_md_reader_langs' \
                 '--uncommitted[only files with uncommitted changes]' \
@@ -193,6 +202,14 @@ _md_reader_cli() {
                 '--ops=[these operations instead, a json list (- for stdin)]:file:_files -g "*.json(-.)"' \
                 '--device=[the phone they come from]:name:' \
                 '--sync-id=[the same again for a retry]:id:' && ret=0
+            ;;
+        stats)
+            _arguments $common \
+                '(-p --period)'{-p+,--period=}'[which time]:period:((busy\:"since the notes got busy" 90\:"the last 90 days" 30\:"the last 30 days" all\:"all time"))' \
+                '(-c --category)'{-c+,--category=}'[only one group of tags]:group:_md_reader_groups' \
+                '--lang=[the language of the text]:language:((en\:"in English" sv\:"in Swedish" both\:"in both"))' \
+                '--without-pass[without what the content pass changed]' \
+                '1:folder:_files -W "$my_notes_path" -/' && ret=0
             ;;
         state|preview)
             _arguments $common && ret=0
@@ -254,8 +271,12 @@ _md_reader_playtest() {
         '--shots=_files -/' '--notes=_files -/'
 }
 
+_md_reader_bench_parts() {
+    _runner_comma_list parts 'part' 'notes:opening and scrolling a note' 'list:filters and the search' 'statistics:the charts'
+}
+
 _md_reader_bench() {
-    _py_argparse --note=_md_reader_notes '--rounds=(3 7 15)' '--notes=_files -/' 'dir=_files -/'
+    _py_argparse --only=_md_reader_bench_parts --note=_md_reader_notes '--rounds=(3 7 15)' '--notes=_files -/' 'dir=_files -/'
 }
 
 custom_completion_script _md_reader_cli md-reader/server/cli.ts
