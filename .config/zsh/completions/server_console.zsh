@@ -67,7 +67,8 @@ _server_console() {
         screen) specs+=('--lines=[how many lines]:lines:(30 100 200)') ;;
         watch) specs+=(
             "--interval=[seconds between two samples]:seconds:$seconds"
-            '--count=[how many samples]:samples:(6 12 60)'
+            '(--until-exit)--count=[how many samples]:samples:(6 12 60)'
+            '(--count)--until-exit=[sample until this process ends]:pid:_pids'
         ) ;;
     esac
     _arguments $specs && ret=0

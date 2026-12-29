@@ -307,6 +307,11 @@ _wow_autoplay_fps_summary() {
         '--target=(60 144 240)'
 }
 
+_wow_autoplay_play_sample() {
+    _py_argparse 'plays=(jonaz\:arena\:3v3 bluex\:arena\:2v2 whoa\:bg\:warsong bluex\:bg jaina\:dungeon\:574 blues\:dungeon\:576 jonas\:raid\:249)' \
+        '--server=(vmangos mangoszero mangos-classic mangos-tbc azerothcore trinitycore)' '--interval=(5 15 30)'
+}
+
 # --- wow_char_setup ------------------------------------------------------------------------------
 
 # goals/*.json: the characters ("name", "heading") and the named steps ("kind", ..., "name"), each
@@ -505,4 +510,5 @@ custom_completion_script _wow_transmog_itemsets wow_transmog/tools/itemsets.py
 custom_completion_script _wow_transmog_coverage wow_transmog/tools/check_coverage.py
 custom_completion_script _wow_autoplay_tested_status wow_autoplay/tested_status.py
 custom_completion_script _wow_autoplay_fps_summary wow_autoplay/fps_summary.py
+custom_completion_script _wow_autoplay_play_sample wow_autoplay/play_sample.py
 custom_completion_script _wc_shim_test WcLiteNetShim/shim_test.py
