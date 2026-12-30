@@ -2739,7 +2739,7 @@ fix_other_files() {
         "$HOME/tcore/bin"
     )
 
-    # Copy files if they don't already exist in target dirs
+    # Copy files if they don't already exist in target dirs, overwrite.py also when it differs
     log_step "Ensuring extra files exist in acore/tcore bin dirs"
     for target_dir in "${TARGET_DIRS[@]}"; do
         for source_file in "${SOURCE_FILES[@]}"; do
@@ -2749,6 +2749,9 @@ fix_other_files() {
             if [ ! -f "$target_file" ]; then
                 cp "$source_file" "$target_file"
                 log_info "Copied $source_file -> $target_file"
+            elif [ "$file_name" = "overwrite.py" ] && [ -f "$source_file" ] && ! cmp -s "$source_file" "$target_file"; then
+                cp "$source_file" "$target_file"
+                log_info "Updated $target_file from $source_file"
             else
                 log_ok "$target_file already exists. Skipping."
             fi
