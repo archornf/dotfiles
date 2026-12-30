@@ -98,7 +98,7 @@ _android_geo_quiz() {
 _android_md_reader() {
     _android_py site_dir='_files -/' --site='_files -/' emulator=_android_serials --serial=_android_serials \
         --only=_android_md_reader_checks --shots='_files -/' --themes=_android_md_reader_themes \
-        '--theme=(dark light)'
+        '--theme=(dark light)' '--screen=(720x1280@320 1600x2560@320)' '--font-scale=(1.3 2)'
 }
 
 # how smoothly the app draws the statistics and the graph, with a slower processor too
