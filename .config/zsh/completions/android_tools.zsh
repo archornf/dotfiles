@@ -107,7 +107,7 @@ _android_md_reader_bench() {
         --only=_android_md_reader_parts --slower=_android_md_reader_slower
 }
 
-_android_md_reader_parts() { _runner_comma_list parts 'parts' statistics graph }
+_android_md_reader_parts() { _runner_comma_list parts 'parts' reading statistics graph }
 
 _android_md_reader_slower() { _runner_comma_list slower 'times slower' 1 4 6 }
 
