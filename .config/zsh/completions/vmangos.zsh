@@ -1,14 +1,16 @@
 # The ports of vmangos: vmangos_cs ({code_root_dir}/dev/cs), one exe whose first arg picks the server,
-# and vmangos-rs ({code_root_dir}/dev/rs), a cargo workspace with the extractors. Their programs take
-# the C++'s args:
+# vmangos-rs ({code_root_dir}/dev/rs), a cargo workspace with the extractors, and vmangos-go
+# ({code_root_dir}/dev/go), a program per exe in cmd/. Their programs take the C++'s args:
 #
 #   dotnet run -c Release -- <Tab>                     mangosd or realmd
 #   bin/Release/net9.0/vmangos_cs realmd -c <Tab>
 #   cargo run --release -p mangosd --no-default-features --features <Tab>   client_build_1_8_4, ...
 #   cargo run --release -p move_map_generator -- --<Tab>
 #   ./target/release/MapExtractor -i <Tab>
+#   go build -tags <Tab> -o bin/ ./cmd/...             client_build_1_8_4, ... (internal/buildopt)
+#   go run ./cmd/VMapExtractor -<Tab>
 #
-# The exes complete only inside the two projects and the C++ tree they come from (dev/cpp/core, the
+# The exes complete only inside the three projects and the C++ tree they come from (dev/cpp/core, the
 # same args): the other cores have a mangosd and a realmd too.
 # -s takes run / stop here, run / install / uninstall on Windows. copy_runtime_data.py is in
 # copy_runtime_data.zsh.
@@ -17,6 +19,7 @@
 typeset -gA _vmangos_projects=(
     dev/cs/vmangos_cs 'vmangos_cs.csproj'
     dev/rs/vmangos-rs 'crates/scripts/Cargo.toml contrib/extractor/Cargo.toml'
+    dev/go/vmangos-go 'cmd/MoveMapGenerator/main.go internal/scripts/script_loader.go'
     dev/cpp/core 'src/shared/ArgparserForServer.cpp contrib/vmap_extractor/vmapextract/vmapexport.cpp'
 )
 
@@ -36,15 +39,15 @@ _vmangos_map_extractor() {
         '-i[the client dir (default the cwd)]:client dir:_files -/' \
         '-o[the output dir (default the cwd)]:output dir:_files -/' \
         '-e[what to extract, a sum of 1 maps, 2 dbc, 4 cameras]:what:((7\:"all (the default)" 1\:"maps" 2\:"dbc" 4\:"cameras" 3\:"maps and dbc" 5\:"maps and cameras" 6\:"dbc and cameras"))' \
-        '-f[store heights as integers]:ints:((1\:"smaller maps, some accuracy lost (the default)" 0\:"floats"))' \
+        '-f[store heights as integers]:ints:((1\:"smaller maps, some accuracy lost" 0\:"floats (the default)"))' \
         '-h[limit the minimum height]:limit:((1\:"smaller maps (the default)" 0\:"no limit"))' \
         '--silent[no questions and no closing message]'
 }
 
 _vmangos_vmap_extractor() {
     _arguments \
-        '(-l)-s[small size, ~500MB less vmap data (the default)]' \
-        '(-s)-l[large size, ~500MB more vmap data]' \
+        '(-l)-s[small size, ~500MB less vmap data]' \
+        '(-s)-l[large size, ~500MB more vmap data (the default)]' \
         '-d[the client Data dir]:Data dir:_files -/' \
         '--silent[no questions and no closing message]' \
         '(- *)-?[print the usage]'
@@ -91,13 +94,29 @@ _vmangos_cs() {
 }
 custom_completion_register _vmangos_cs vmangos_cs vmangos_cs.exe
 
+# go run's program: the package word
+_vmangos_go_app() {
+    local entry
+    for entry in $_vmangos_servers ${_vmangos_tools#*:}; do
+        [[ $_vmangos_go_package == *cmd/${entry%%=*} ]] || continue
+        ${entry#*=}
+        return
+    done
+    _files
+}
+
 _vmangos_launch() {
-    local REPLY
+    local REPLY _vmangos_go_package
     custom_completion_project _vmangos_projects || return 1
     case ${words[1]:t}:$custom_completion_found in
         dotnet:dev/cs/*) _runner_dotnet $REPLY _vmangos_cs ;;
         cargo:dev/rs/*) _runner_cargo_workspace $REPLY mangosd $_vmangos_servers $_vmangos_tools ;;
+        go:dev/go/*)
+            _vmangos_go_package=${${words[(r)(./|)cmd/*]}%/}
+            local -a programs=($REPLY/cmd/*(N/:t))
+            # the tags are read as mangos_classic_go.zsh does
+            _runner_go $REPLY _vmangos_go_app _mangos_classic_go_tags ./cmd/{...,${^programs}} ;;
         *) return 1 ;;
     esac
 }
-custom_completion_launcher _vmangos_launch dotnet cargo
+custom_completion_launcher _vmangos_launch dotnet cargo go

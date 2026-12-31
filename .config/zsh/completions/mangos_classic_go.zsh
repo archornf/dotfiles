@@ -19,6 +19,7 @@ _mangos_classic_go_tags_read() {
         local tag=$match[1]
         [[ $text =~ 'mirrors the ([^,.]*)' ]] && about=$match[1] || about=
         [[ $tag == no_* ]] && about="turns off the $about"
+        [[ $tag == client_build_* ]] && about="client ${${tag#client_build_}//_/.}"   # vmangos-go
         reply+=("$tag:$about")
     done
 }
