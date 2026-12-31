@@ -302,6 +302,14 @@ _md_reader_bench() {
     _py_argparse --only=_md_reader_bench_parts --note=_md_reader_notes '--rounds=(3 7 15)' '--notes=_files -/' 'dir=_files -/'
 }
 
+_md_reader_look_note() {
+    _py_argparse --note=_md_reader_notes --themes=_md_reader_themes '--widths=(1280 390 1280,390)' '--notes=_files -/' '--out=_files -/' paths=_md_reader_notes
+}
+
+_md_reader_themes() {
+    _runner_comma_list themes 'theme' 'dark:gruvbox dark' 'light:gruvbox light'
+}
+
 _md_reader_test_pc_routes() {
     _py_argparse '--port=(8814 8815)' '--bg=_files -/' 'dir=_files -/'
 }
@@ -323,4 +331,5 @@ custom_completion_script _md_reader_make_test_notes md-reader/scripts/make_test_
 custom_completion_script _md_reader_phone_script md-reader/scripts/{phone_icons,phone_fixtures}.ts
 custom_completion_script _md_reader_playtest md-reader/scripts/playtest.py
 custom_completion_script _md_reader_bench md-reader/scripts/bench.py
+custom_completion_script _md_reader_look_note md-reader/scripts/look_note.py
 custom_completion_script _md_reader_test_pc_routes md-reader/scripts/test_pc_routes.py
