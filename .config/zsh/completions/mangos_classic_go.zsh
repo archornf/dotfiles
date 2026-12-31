@@ -1,5 +1,5 @@
-# mangos-classic-go ({code_root_dir}/dev/go/mangos-classic-go), the Go port of CMaNGOS Classic: go
-# build / run in the checkout and the exes in bin/. The programs' own args are in _cmangos.zsh.
+# mangos-classic-go and mangos-tbc-go ({code_root_dir}/dev/go/...), the Go ports of CMaNGOS Classic and
+# TBC: go build / run in the checkout and the exes in bin/. The programs' own args are in _cmangos.zsh.
 #
 #   go build -tags <Tab> -o bin/ ./cmd/...     the build tags of internal/buildopt (the CMake options)
 #   go build <Tab>                             ./cmd/... and the programs in cmd/
