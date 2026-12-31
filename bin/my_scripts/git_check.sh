@@ -111,6 +111,7 @@ WOW_REPOS=(
     "$code_root_dir/dev/cs/mangos-tbc-cs"
     "$code_root_dir/dev/cs/mangos-classic-cs"
     "$code_root_dir/dev/go/mangos-classic-go"
+    "$code_root_dir/dev/go/mangos-tbc-go"
     "$code_root_dir/dev/cs/trinitycore-cs"
     "$code_root_dir/dev/cs/vmangos_cs"
     "$code_root_dir/dev/cs/azerothcore-wotlk-cs"
