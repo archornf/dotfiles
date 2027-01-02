@@ -6,7 +6,8 @@
 # wezterm wrappers wes/wezterm_md_check.py and wezterm_md_stamp.py), vim/test_nvim_branch.py (builds and
 # tests a branch of the neovim checkout for a PR), vim/test_nvim_servers.py (the nvim server setup with the
 # installed nvim, the fork and rim), vim/compare_nvim_functests.py (neovim's functional tests on the fork and
-# rim), disk/disk_cleanup.py (what can be deleted to free disk space), replace*.sh, setup/setup*.sh.
+# rim), disk/disk_cleanup.py (what can be deleted to free disk space), replace*.sh, setup/setup*.sh. And
+# {my_notes_path}/env/android/debug_keystore.py (the same Android debug key on every PC) with its test.
 #
 #   git_revert_author.py -a <Tab>          the authors of the repo
 #   process_restarter.py -p <Tab>          the running processes
@@ -18,6 +19,7 @@
 #   test_nvim_servers.py --only <Tab>      the steps of the test
 #   compare_nvim_functests.py <Tab>        the dirs and spec files of test/functional
 #   disk_cleanup.py --cmds <Tab>           the groups whose delete commands it prints
+#   debug_keystore.py <Tab>                status / save / install, then the keystore file
 
 _disk_cleanup() {
     _arguments \
@@ -32,6 +34,22 @@ _disk_cleanup() {
         '--json[print every row as json]' \
         '--show-cmd[print shell commands for the raw sizes only]' \
         $_py_help_spec '*:only below this dir:_files -/'
+}
+
+_debug_keystore() {
+    _arguments \
+        '(-k --keystore 2)'{-k+,--keystore=}'[the keystore of this PC, as the positional]:keystore:_files -g "*.keystore(-.)"' \
+        '--push[save: also commit that one file and push it]' \
+        '(-d --debug --show-cmd)'{-d,--debug,--show-cmd}'[print the equivalent shell commands, change nothing]' \
+        $_py_help_spec \
+        '1:action:((status\:"compare the key of this PC with the shared one" save\:"this PC -> my_notes, while it is missing there" install\:"my_notes -> this PC, the old key kept next to it"))' \
+        '(-k --keystore)2:keystore:_files -g "*.keystore(-.)"'
+}
+
+_test_debug_keystore() {
+    _arguments '--keep[keep the throwaway dir and name it]' \
+        '(-d --debug --show-cmd)'{-d,--debug,--show-cmd}'[print the command that makes a key, run nothing]' \
+        $_py_help_spec
 }
 
 _compare_bookmarks() {
@@ -272,6 +290,8 @@ _notes_setup() {
 
 custom_completion_script _compare_bookmarks scripts/compare_bookmarks.py
 custom_completion_script _disk_cleanup disk/disk_cleanup.py
+custom_completion_script _debug_keystore android/debug_keystore.py
+custom_completion_script _test_debug_keystore android/test_debug_keystore.py
 custom_completion_script _merge_passwords scripts/merge_passwords.py
 custom_completion_script _generate_files_json files/generate_files_json.py
 custom_completion_script _validate_files_json files/validate_files_json.py

@@ -290,6 +290,15 @@ fi
 
 log_ok "Copied latest files..."
 
+# The debug key my Android apps are signed with is the same on every PC, and is kept in my_notes: this
+# repo is public. setup.sh installs it.
+DEBUG_KEYSTORE_SCRIPT="${my_notes_path:-$HOME/Documents/my_notes}/env/android/debug_keystore.py"
+if [ -f "$DEBUG_KEYSTORE_SCRIPT" ] && command -v python3 >/dev/null 2>&1; then
+    python3 "$DEBUG_KEYSTORE_SCRIPT" save
+else
+    log_warn "No python3 or no $DEBUG_KEYSTORE_SCRIPT. Skipping Android's debug key."
+fi
+
 #git add -A
 #git commit -m $1
 #git push https://"{$2}"@github.com/archornf/dotfiles.git

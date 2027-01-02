@@ -2828,6 +2828,20 @@ fix_other_files() {
         fi
     fi
 
+    # The debug key my Android apps are signed with, the same on every PC. It comes from my_notes: this
+    # repo is public, and whoever has the key can sign an update of them
+    log_step "Checking Android's debug key"
+    DEBUG_KEYSTORE_SCRIPT="$HOME/Documents/my_notes/env/android/debug_keystore.py"
+    if [ -f "$DEBUG_KEYSTORE_SCRIPT" ] && command -v python3 >/dev/null 2>&1; then
+        if $justInform; then
+            python3 "$DEBUG_KEYSTORE_SCRIPT" status
+        else
+            python3 "$DEBUG_KEYSTORE_SCRIPT" install
+        fi
+    else
+        log_warn "No python3 or no $DEBUG_KEYSTORE_SCRIPT. Skipping."
+    fi
+
     log_step "Checking databases..."
     check_dbs
 }
