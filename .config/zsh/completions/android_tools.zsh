@@ -4,7 +4,8 @@
 #   ClaudeHooks, DeviceInfo, PcRemote     scripts/build_install.sh
 #   ClaudeHooks                           push_config.py
 #   PcRemote                              push_config.py, pull_config.py
-#   geo-quiz-android                      scripts/build_install.sh, sync_data.py, push_config.py
+#   geo-quiz-android                      scripts/build_install.sh, sync_data.py, push_config.py,
+#                                         scripts/playtest.py
 #   md-reader-android                     scripts/build_install.sh, sync_data.py, push_config.py,
 #                                         scripts/playtest.py, scripts/sync_playtest.py, scripts/bench.py
 #   skyalign-android                      desktop/build.sh, bake_assets.py, compile_shaders.py,
@@ -94,6 +95,12 @@ _android_geo_quiz() {
         --serial=_android_serials '--port=(8799)' --host=
 }
 
+# geo-quiz-android's playtest: the emulator, the dialogs (its CHECKS)
+_android_geo_quiz_playtest() {
+    _android_py emulator=_android_serials --serial=_android_serials --only=_android_md_reader_checks --shots='_files -/' \
+        '--screen=(640x1400@320 1080x2340@480)' '--font-scale=(1.3 2)'
+}
+
 # md-reader-android: the site's checkout, the notes, the phone; the playtests' --only: their CHECKS
 _android_md_reader() {
     _android_py site_dir='_files -/' --site='_files -/' emulator=_android_serials --serial=_android_serials \
@@ -140,6 +147,7 @@ custom_completion_script _android_py \
     wc-android/{host_wow,push_wow}.py PcRemote/{push,pull}_config.py
 custom_completion_script _android_host_gameplay wc-android/host_gameplay.py
 custom_completion_script _android_geo_quiz geo-quiz-android/{sync_data,push_config}.py md-reader-android/push_config.py
+custom_completion_script _android_geo_quiz_playtest geo-quiz-android/scripts/playtest.py
 custom_completion_script _android_md_reader md-reader-android/{sync_data,scripts/playtest,scripts/sync_playtest}.py
 custom_completion_script _android_md_reader_bench md-reader-android/scripts/bench.py
 custom_completion_script _android_claude_hooks ClaudeHooks/push_config.py
